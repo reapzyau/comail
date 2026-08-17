@@ -369,8 +369,13 @@ fn docx_preview(bytes: &[u8]) -> AttachmentPreview {
                 _ => {}
             },
             Ok(quick_xml::events::Event::Text(t)) => {
-                if let Ok(txt) = t.unescape() {
+                if let Ok(txt) = t.decode() {
                     para.push_str(&txt);
+                }
+            }
+            Ok(quick_xml::events::Event::GeneralRef(r)) => {
+                if let Some(s) = crate::xmlref::resolve_general_ref(&r) {
+                    para.push_str(&s);
                 }
             }
             Ok(quick_xml::events::Event::End(e)) => match e.local_name().as_ref() {
@@ -486,8 +491,13 @@ fn pptx_preview(bytes: &[u8]) -> AttachmentPreview {
         loop {
             match reader.read_event_into(&mut buf) {
                 Ok(quick_xml::events::Event::Text(t)) => {
-                    if let Ok(txt) = t.unescape() {
+                    if let Ok(txt) = t.decode() {
                         line.push_str(&txt);
+                    }
+                }
+                Ok(quick_xml::events::Event::GeneralRef(r)) => {
+                    if let Some(s) = crate::xmlref::resolve_general_ref(&r) {
+                        line.push_str(&s);
                     }
                 }
                 Ok(quick_xml::events::Event::End(e)) if e.local_name().as_ref() == b"p" => {

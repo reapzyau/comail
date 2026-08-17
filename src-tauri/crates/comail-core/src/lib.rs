@@ -25,6 +25,7 @@ pub mod search;
 pub mod smtp;
 pub mod sync;
 pub mod unsubscribe;
+pub(crate) mod xmlref;
 
 use crate::accounts::credentials::{self, Slot};
 use crate::config::Paths;

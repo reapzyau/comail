@@ -54,7 +54,10 @@ fn parse_status_line(s: &str) -> u16 {
 /// is collected per element, and element identity ignores prefixes.
 pub fn parse_multistatus(body: &str) -> Result<Multistatus> {
     let mut reader = Reader::from_str(body);
-    reader.config_mut().trim_text(true);
+    // quick-xml >= 0.38 splits text around entity references (`&amp;`) into
+    // several Text/GeneralRef events; trimming each fragment would eat the
+    // spaces around the reference. The End arm trims the assembled value.
+    reader.config_mut().trim_text(false);
 
     let mut out = Multistatus::default();
     let mut cur: Option<DavItem> = None;
@@ -117,7 +120,12 @@ pub fn parse_multistatus(body: &str) -> Result<Multistatus> {
                 }
             }
             Event::Text(t) => {
-                text.push_str(&t.unescape().map_err(|e| err(format!("xml text: {e}")))?);
+                text.push_str(&t.decode().map_err(|e| err(format!("xml text: {e}")))?);
+            }
+            Event::GeneralRef(r) => {
+                if let Some(s) = crate::xmlref::resolve_general_ref(&r) {
+                    text.push_str(&s);
+                }
             }
             Event::CData(t) => {
                 text.push_str(&String::from_utf8_lossy(&t.into_inner()));
