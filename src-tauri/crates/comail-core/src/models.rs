@@ -887,7 +887,7 @@ impl Default for Settings {
             language: "system".into(),
             calendar_week_start: default_calendar_week_start(),
             undo_send_seconds: 10,
-            load_remote_images: true,
+            load_remote_images: false,
             ai_base_url: default_ai_base_url(),
             ai_model: default_ai_model(),
             ai_model_instant: String::new(),
