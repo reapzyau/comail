@@ -41,7 +41,9 @@ jobs:
       - name: Install frontend deps
         run: pnpm install --frozen-lockfile
 
+      # bash, not PowerShell: pwsh strips the inner quotes of the JSON.
       - name: Build NSIS installer (no updater artifacts, no signing)
+        shell: bash
         run: pnpm tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
       - name: List installer
